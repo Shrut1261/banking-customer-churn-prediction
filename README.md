@@ -1,3 +1,5 @@
+[Setup, inputs and validation](REPRODUCIBILITY.md)
+
 #  Credit Card Churn Prediction
 
 ##  Project Overview

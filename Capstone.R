@@ -1,3 +1,14 @@
+# Resolve inputs relative to this script, even when launched from another directory.
+.script_arg <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+project_dir <- if (length(.script_arg)) {
+  dirname(normalizePath(sub("^--file=", "", .script_arg[[1]]), mustWork = TRUE))
+} else {
+  normalizePath(getwd(), mustWork = TRUE)
+}
+input_file <- Sys.getenv("BANK_CHURN_DATA", unset = file.path(project_dir, "data/BankChurners.csv"))
+if (!file.exists(input_file)) stop("Missing input: ", input_file,
+  ". See REPRODUCIBILITY.md for the source and setup instructions.", call. = FALSE)
+
 # --------------------------------------------------
 # STEP 1: Load Required Libraries
 # --------------------------------------------------
@@ -17,7 +28,7 @@ library(glmnet)       # Regularized logistic regression
 # --------------------------------------------------
 
 # Load dataset with proper factor conversion
-creditcard <- read.csv("BankChurners.csv", 
+creditcard <- read.csv(input_file, 
                        stringsAsFactors = TRUE) %>%  # Auto-convert strings to factors
   select(-CLIENTNUM) %>%  # Remove unique identifier
   select(-contains("X"))  # Remove system-generated columns

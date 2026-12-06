@@ -1,0 +1,22 @@
+name: Source and bundled-input checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python scripts/check_source.py
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Parse R scripts (no dataset or model execution)
+        shell: Rscript {0}
+        run: |
+          files <- list.files(pattern = "[.]R$", recursive = TRUE)
+          invisible(lapply(files, function(path) parse(file = path)))
+          cat("Parsed", length(files), "R scripts successfully.\n")
